@@ -1,0 +1,116 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: guacamole-config
+  namespace: guacamole
+data:
+  guacamole.properties: |
+    guacd-hostname: 127.0.0.1
+    guacd-port: 4822
+
+  user-mapping.xml: |
+    <user-mapping>
+        <authorize username="ragha" password="Ubuntu2026!">
+            <connection name="Ubuntu Desktop (VM 114)">
+                <protocol>rdp</protocol>
+                <param name="hostname">192.168.0.161</param>
+                <param name="port">3389</param>
+                <param name="username">Ragha</param>
+                <param name="password">Ubuntu2026!</param>
+                <param name="ignore-cert">true</param>
+                <param name="security">any</param>
+                <param name="resize-method">display-update</param>
+                <param name="enable-font-smoothing">true</param>
+                <param name="enable-theming">true</param>
+            </connection>
+
+            <connection name="Windows Server 2025 (VM 113)">
+                <protocol>rdp</protocol>
+                <param name="hostname">192.168.0.113</param>
+                <param name="port">3389</param>
+                <param name="ignore-cert">true</param>
+                <param name="security">any</param>
+                <param name="resize-method">display-update</param>
+            </connection>
+
+            <connection name="Devbox SSH (VM 112)">
+                <protocol>ssh</protocol>
+                <param name="hostname">192.168.0.173</param>
+                <param name="port">22</param>
+                <param name="username">ragha</param>
+            </connection>
+
+            <connection name="Proxmox Node 01 (pve01)">
+                <protocol>ssh</protocol>
+                <param name="hostname">192.168.0.13</param>
+                <param name="port">22</param>
+                <param name="username">root</param>
+            </connection>
+
+            <connection name="Proxmox Node 02 (pve02)">
+                <protocol>ssh</protocol>
+                <param name="hostname">192.168.0.14</param>
+                <param name="port">22</param>
+                <param name="username">root</param>
+            </connection>
+
+            <connection name="AI Node (ai01)">
+                <protocol>ssh</protocol>
+                <param name="hostname">192.168.0.11</param>
+                <param name="port">22</param>
+                <param name="username">root</param>
+            </connection>
+        </authorize>
+
+        <authorize username="admin" password="Ubuntu2026!">
+            <connection name="Ubuntu Desktop (VM 114)">
+                <protocol>rdp</protocol>
+                <param name="hostname">192.168.0.161</param>
+                <param name="port">3389</param>
+                <param name="username">Ragha</param>
+                <param name="password">Ubuntu2026!</param>
+                <param name="ignore-cert">true</param>
+                <param name="security">any</param>
+                <param name="resize-method">display-update</param>
+                <param name="enable-font-smoothing">true</param>
+                <param name="enable-theming">true</param>
+            </connection>
+
+            <connection name="Windows Server 2025 (VM 113)">
+                <protocol>rdp</protocol>
+                <param name="hostname">192.168.0.113</param>
+                <param name="port">3389</param>
+                <param name="ignore-cert">true</param>
+                <param name="security">any</param>
+                <param name="resize-method">display-update</param>
+            </connection>
+
+            <connection name="Devbox SSH (VM 112)">
+                <protocol>ssh</protocol>
+                <param name="hostname">192.168.0.173</param>
+                <param name="port">22</param>
+                <param name="username">ragha</param>
+            </connection>
+
+            <connection name="Proxmox Node 01 (pve01)">
+                <protocol>ssh</protocol>
+                <param name="hostname">192.168.0.13</param>
+                <param name="port">22</param>
+                <param name="username">root</param>
+            </connection>
+
+            <connection name="Proxmox Node 02 (pve02)">
+                <protocol>ssh</protocol>
+                <param name="hostname">192.168.0.14</param>
+                <param name="port">22</param>
+                <param name="username">root</param>
+            </connection>
+
+            <connection name="AI Node (ai01)">
+                <protocol>ssh</protocol>
+                <param name="hostname">192.168.0.11</param>
+                <param name="port">22</param>
+                <param name="username">root</param>
+            </connection>
+        </authorize>
+    </user-mapping>

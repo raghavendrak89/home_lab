@@ -16,6 +16,11 @@ data:
     address=/argocd.home/192.168.0.201
     address=/ollama.home/192.168.0.201
     address=/status.home/192.168.0.201
+    address=/dash.home/192.168.0.201
+    address=/hub.home/192.168.0.201
+    address=/guacamole.home/192.168.0.201
+    address=/desktop.home/192.168.0.161
+    address=/devbox.home/192.168.0.173
     # Proxmox Nodes & Physical Infrastructure
     address=/pve01.home/192.168.0.13
     address=/pve-node-01.home/192.168.0.13

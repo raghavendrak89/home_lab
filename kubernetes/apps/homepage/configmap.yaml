@@ -1,0 +1,227 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: homepage-config
+  namespace: homepage
+data:
+  settings.yaml: |
+    title: HomeLab Dashboard
+    background: ""
+    theme: dark
+    color: slate
+    cardBlur: sm
+    showStats: true
+    layout:
+      Remote Access & Desktops:
+        style: row
+        columns: 4
+      AI & Intelligence:
+        style: row
+        columns: 4
+      Cluster & Management:
+        style: row
+        columns: 4
+      Infrastructure & Hypervisors:
+        style: row
+        columns: 4
+      Productivity & Cloud:
+        style: row
+        columns: 4
+      Monitoring & Networking:
+        style: row
+        columns: 4
+      Learning & Knowledge:
+        style: row
+        columns: 4
+
+  kubernetes.yaml: |
+    mode: cluster
+
+  widgets.yaml: |
+    - search:
+        provider: custom
+        url: https://searxng.home/search?q=
+        target: _blank
+
+    - kubernetes:
+        cluster:
+          show: true
+          cpu: true
+          memory: true
+          showLabel: true
+          label: "Talos K8s"
+        nodes:
+          show: true
+          cpu: true
+          memory: true
+          showLabel: true
+
+  services.yaml: |
+    - Remote Access & Desktops:
+        - Guacamole Web Portal:
+            icon: guacamole.png
+            href: https://guacamole.home/
+            description: HTML5 Browser Remote Desktop & SSH
+            siteMonitor: https://guacamole.home/
+        - Ubuntu Desktop:
+            icon: ubuntu.png
+            href: https://guacamole.home/
+            description: Ubuntu 24.04 GNOME GUI (VM 114)
+        - Windows Server 2025:
+            icon: windows.png
+            href: https://guacamole.home/
+            description: Windows Server 2025 RDP (VM 113)
+        - Devbox Workspace:
+            icon: terminal.png
+            href: https://guacamole.home/
+            description: Ubuntu Devbox 80GB (VM 112)
+
+    - AI & Intelligence:
+        - Open WebUI:
+            icon: open-webui.png
+            href: https://ai.home/
+            description: Local LLM Chat & Workspace
+            siteMonitor: https://ai.home/
+        - Ollama API:
+            icon: ollama.png
+            href: https://ollama.home/
+            description: Model Inference Backend
+            siteMonitor: https://ollama.home/
+        - ComfyUI:
+            icon: comfyui.png
+            href: https://comfyui.home/
+            description: Stable Diffusion & Generative Workflows
+            siteMonitor: https://comfyui.home/
+        - Learning AI:
+            icon: openai.png
+            href: https://learningai.home/
+            description: AI Learning Dashboard
+            siteMonitor: https://learningai.home/
+
+    - Cluster & Management:
+        - ArgoCD:
+            icon: argocd.png
+            href: https://argocd.home/
+            description: Declarative GitOps Engine
+            siteMonitor: https://argocd.home/
+        - Grafana:
+            icon: grafana.png
+            href: https://grafana.home/
+            description: Metrics & Logs Visualization
+            siteMonitor: https://grafana.home/
+        - Prometheus:
+            icon: prometheus.png
+            href: https://prometheus.home/
+            description: Time Series Metrics Storage
+            siteMonitor: https://prometheus.home/
+        - Alertmanager:
+            icon: alertmanager.png
+            href: https://alertmanager.home/
+            description: Alert Routing & Handling
+            siteMonitor: https://alertmanager.home/
+
+    - Infrastructure & Hypervisors:
+        - Proxmox Node 01:
+            icon: proxmox.png
+            href: https://pve01.home:8006/
+            description: PVE Host 1 (192.168.0.13)
+        - Proxmox Node 02:
+            icon: proxmox.png
+            href: https://pve02.home:8006/
+            description: PVE Host 2 (192.168.0.14)
+        - Proxmox AI Node:
+            icon: proxmox.png
+            href: https://192.168.0.11:8006/
+            description: AI Host (192.168.0.11)
+        - Proxmox Backup Server:
+            icon: proxmox.png
+            href: https://192.168.0.20:8007/
+            description: PBS Dedicated Storage (192.168.0.20)
+
+    - Productivity & Cloud:
+        - Vaultwarden:
+            icon: vaultwarden.png
+            href: https://vault.home/
+            description: Password & Secrets Manager
+            siteMonitor: https://vault.home/
+        - Nextcloud:
+            icon: nextcloud.png
+            href: https://nextcloud.home/
+            description: Cloud Storage & Sync
+            siteMonitor: https://nextcloud.home/
+        - Plane:
+            icon: plane.png
+            href: https://plane.home/
+            description: Issue & Project Tracking
+            siteMonitor: https://plane.home/
+        - n8n:
+            icon: n8n.png
+            href: https://n8n.home/
+            description: Workflow Automation
+            siteMonitor: https://n8n.home/
+        - Home Assistant:
+            icon: home-assistant.png
+            href: https://homeassistant.home/
+            description: Smart Home Automation
+            siteMonitor: https://homeassistant.home/
+        - SearXNG:
+            icon: searxng.png
+            href: https://searxng.home/
+            description: Privacy Search Engine
+            siteMonitor: https://searxng.home/
+
+    - Monitoring & Networking:
+        - Uptime Kuma:
+            icon: uptime-kuma.png
+            href: https://status.home/
+            description: Service Availability Monitor
+            siteMonitor: https://status.home/
+        - Pi-hole Primary:
+            icon: pi-hole.png
+            href: https://pihole.home/admin/
+            description: DNS Sinkhole (192.168.0.202)
+            siteMonitor: https://pihole.home/admin/
+        - Pi-hole Secondary:
+            icon: pi-hole.png
+            href: https://pihole-b.home/admin/
+            description: DNS Sinkhole B (192.168.0.204)
+            siteMonitor: https://pihole-b.home/admin/
+        - Infra Topology:
+            icon: network-wired.png
+            href: https://infra.home/
+            description: Physical & Virtual Network Map
+            siteMonitor: https://infra.home/
+
+    - Learning & Knowledge:
+        - Learning Hub:
+            icon: book-open.png
+            href: https://learning.home/
+            description: Platform & Architecture Knowledge
+            siteMonitor: https://learning.home/
+        - AI Learning:
+            icon: brain.png
+            href: https://ai.learning.home/
+            description: Artificial Intelligence Courseware
+            siteMonitor: https://ai.learning.home/
+        - K8s Platform Academy:
+            icon: kubernetes.png
+            href: https://k8s.learning.home/
+            description: Kubernetes & Cloud Native Guides
+            siteMonitor: https://k8s.learning.home/
+        - Linux Platform:
+            icon: linux.png
+            href: https://linux.learning.home/
+            description: Linux Administration & Shell
+            siteMonitor: https://linux.learning.home/
+
+  bookmarks.yaml: |
+    - Quick Links:
+        - GitHub:
+            - icon: github.png
+              href: https://github.com/raghavendrak89
+        - Talos Linux Docs:
+            - icon: talos.png
+              href: https://www.talos.dev/
+        - ArgoCD Docs:
+            - icon: argocd.png
+              href: https://argo-cd.readthedocs.io/
