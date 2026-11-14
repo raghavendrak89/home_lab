@@ -22,7 +22,7 @@ spec:
           effect: NoSchedule
       containers:
         - name: dcgm-exporter
-          image: nvcr.io/nvidia/k8s/dcgm-exporter:3.3.5-3.4.0-ubuntu22.04
+          image: nvcr.io/nvidia/k8s/dcgm-exporter:3.3.5-3.4.1-ubuntu22.04
           ports:
             - name: metrics
               containerPort: 9400
@@ -36,7 +36,7 @@ spec:
               cpu: "100m"
               memory: "128Mi"
             limits:
-              cpu: "500m"
+              cpu: "1000m"
               memory: "256Mi"
           securityContext:
             runAsNonRoot: false
