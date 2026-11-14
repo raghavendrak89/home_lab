@@ -26,7 +26,7 @@ data:
 
             <connection name="Windows Server 2025 (VM 113)">
                 <protocol>rdp</protocol>
-                <param name="hostname">192.168.0.113</param>
+                <param name="hostname">192.168.0.130</param>
                 <param name="port">3389</param>
                 <param name="ignore-cert">true</param>
                 <param name="security">any</param>
@@ -78,7 +78,7 @@ data:
 
             <connection name="Windows Server 2025 (VM 113)">
                 <protocol>rdp</protocol>
-                <param name="hostname">192.168.0.113</param>
+                <param name="hostname">192.168.0.130</param>
                 <param name="port">3389</param>
                 <param name="ignore-cert">true</param>
                 <param name="security">any</param>
