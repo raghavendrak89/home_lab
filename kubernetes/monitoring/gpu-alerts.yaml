@@ -86,13 +86,13 @@ spec:
             description: "Node {{ $labels.instance }} has less than 5% disk free. Pods may crash."
 
         - alert: PodOOMKilled
-          expr: increase(kube_pod_container_status_restarts_total[15m]) > 0
-          for: 0m
+          expr: kube_pod_container_status_last_terminated_reason{reason="OOMKilled"} == 1
+          for: 1m
           labels:
             severity: warning
           annotations:
-            summary: "Pod restarting: {{ $labels.namespace }}/{{ $labels.pod }}"
-            description: "Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} has restarted. May be OOMKilled."
+            summary: "Pod OOMKilled: {{ $labels.namespace }}/{{ $labels.pod }}"
+            description: "Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} (container {{ $labels.container }}) was terminated by OOM killer."
 
         - alert: GPUWorkerNodeDown
           expr: kube_node_status_condition{node="talos-zlt-fqg", condition="Ready", status="true"} == 0
