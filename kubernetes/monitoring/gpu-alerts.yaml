@@ -39,13 +39,13 @@ spec:
             description: "GPU on {{ $labels.Hostname }} drawing {{ $value }}W — within 20W of the 290W safety cap."
 
         - alert: GPUVRAMHigh
-          expr: (DCGM_FI_DEV_FB_USED / (DCGM_FI_DEV_FB_USED + DCGM_FI_DEV_FB_FREE)) * 100 > 90
-          for: 5m
+          expr: (DCGM_FI_DEV_FB_USED / (DCGM_FI_DEV_FB_USED + DCGM_FI_DEV_FB_FREE)) * 100 > 95
+          for: 10m
           labels:
             severity: warning
           annotations:
             summary: "GPU VRAM usage high ({{ $value | humanize }}%)"
-            description: "GPU VRAM on {{ $labels.Hostname }} is above 90%. Loading a larger model may fail."
+            description: "GPU VRAM on {{ $labels.Hostname }} is above 95%. Loading a larger model may fail."
 
         - alert: GPUVRAMCritical
           expr: (DCGM_FI_DEV_FB_USED / (DCGM_FI_DEV_FB_USED + DCGM_FI_DEV_FB_FREE)) * 100 > 98
