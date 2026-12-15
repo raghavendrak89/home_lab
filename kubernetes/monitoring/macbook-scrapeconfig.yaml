@@ -1,0 +1,14 @@
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: macbook
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  scrapeInterval: 30s
+  staticConfigs:
+    - targets: ['macbook.monitoring.svc:9100']
+      labels:
+        host: macbook
+        os: darwin

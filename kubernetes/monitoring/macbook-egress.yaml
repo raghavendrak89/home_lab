@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: macbook
+  namespace: monitoring
+  annotations:
+    tailscale.com/tailnet-fqdn: raghavendras-macbook-pro-2.tailafe1db.ts.net
+spec:
+  type: ExternalName
+  externalName: placeholder
+  ports:
+    - name: metrics
+      port: 9100
