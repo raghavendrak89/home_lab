@@ -6,6 +6,7 @@ metadata:
   labels:
     release: kube-prometheus-stack
 spec:
+  jobName: node-exporter
   scrapeInterval: 30s
   staticConfigs:
     - targets: ['macbook.monitoring.svc:9100']
