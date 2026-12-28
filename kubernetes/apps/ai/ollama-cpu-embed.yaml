@@ -1,0 +1,144 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ollama-cpu-embed-models
+  namespace: ai
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ollama-cpu-embed
+  namespace: ai
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: ollama-cpu-embed
+  template:
+    metadata:
+      labels:
+        app: ollama-cpu-embed
+    spec:
+      # Deliberately no nodeSelector/GPU toleration -- this instance must never compete
+      # for the GPU node's resources; the default scheduler picks a node for it.
+      initContainers:
+        # Pre-pull nomic-embed-text onto the persistent volume before the main
+        # container (ollama serve) starts, using a throwaway local server against the
+        # same volume. "This one small model may be downloaded or shared" (2026-12-28).
+        - name: pull-model
+          image: ollama/ollama:latest
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              ollama serve &
+              SERVER_PID=$!
+              for i in $(seq 1 30); do
+                ollama list >/dev/null 2>&1 && break
+                sleep 1
+              done
+              ollama pull nomic-embed-text
+              kill $SERVER_PID
+          env:
+            - { name: OLLAMA_MODELS, value: /models }
+          resources:
+            requests: { cpu: "250m", memory: "512Mi" }
+            limits: { cpu: "1", memory: "1536Mi" }
+          volumeMounts:
+            - { name: models, mountPath: /models }
+      containers:
+        - name: ollama
+          image: ollama/ollama:latest
+          env:
+            - { name: OLLAMA_MODELS, value: /models }
+            - { name: OLLAMA_MAX_LOADED_MODELS, value: "1" }
+            - { name: OLLAMA_NUM_GPU, value: "0" }
+            # Never auto-unload after idle (default is 5m) -- this instance only ever
+            # serves one small model, so "kept loaded" costs nothing to guarantee.
+            - { name: OLLAMA_KEEP_ALIVE, value: "-1" }
+          ports:
+            - containerPort: 11434
+          resources:
+            requests: { cpu: "250m", memory: "512Mi" }
+            limits: { cpu: "1", memory: "1536Mi" }
+          readinessProbe:
+            # A real POST /api/embed, not just "is the model file present" -- the pod
+            # only becomes Ready (and only then gets Service traffic) once this actually
+            # succeeds, which forces the cold load to happen before any real request
+            # does. No curl/wget in this image, so built with bash's /dev/tcp instead.
+            # timeoutSeconds covers the worst cold-load case measured live (~41s under
+            # contention); once warm (OLLAMA_KEEP_ALIVE=-1), each probe stays fast and
+            # doubles as a keep-warm heartbeat.
+            exec:
+              command:
+                - /bin/bash
+                - -c
+                - |
+                  exec 3<>/dev/tcp/127.0.0.1/11434 || exit 1
+                  BODY='{"model":"nomic-embed-text","input":["readiness-check"]}'
+                  printf 'POST /api/embed HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nContent-Length: %s\r\nConnection: close\r\n\r\n%s' "${#BODY}" "$BODY" >&3
+                  RESP=$(cat <&3)
+                  exec 3<&- 3>&-
+                  echo "$RESP" | grep -q '"embeddings"'
+            initialDelaySeconds: 2
+            periodSeconds: 50
+            timeoutSeconds: 45
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /api/tags
+              port: 11434
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          volumeMounts:
+            - { name: models, mountPath: /models }
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: ollama-cpu-embed-models
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ollama-cpu-embed
+  namespace: ai
+spec:
+  selector:
+    app: ollama-cpu-embed
+  ports:
+    - port: 11434
+      targetPort: 11434
+---
+# One-shot warm-up: the stock ollama/ollama image has no curl/wget and no CLI
+# subcommand that triggers an embed call, so a tiny curl image does one real POST
+# /api/embed after the service is ready -- "loaded at start" in practice, on top of
+# OLLAMA_KEEP_ALIVE=-1 keeping it resident afterward. Re-run manually after a pod
+# restart if an immediate warm cache matters (`kubectl apply -f` this Job again, or
+# `kubectl delete job ollama-cpu-embed-warmup -n ai && kubectl apply -f ...`) --
+# the Deployment's own restart doesn't re-trigger it automatically.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ollama-cpu-embed-warmup
+  namespace: ai
+spec:
+  backoffLimit: 6
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: warmup
+          image: curlimages/curl:latest
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              until curl -sf -m 5 http://ollama-cpu-embed.ai.svc.cluster.local:11434/api/tags; do sleep 3; done
+              curl -sf -m 30 -X POST http://ollama-cpu-embed.ai.svc.cluster.local:11434/api/embed \
+                -H 'Content-Type: application/json' \
+                -d '{"model":"nomic-embed-text","input":["warmup"]}'
